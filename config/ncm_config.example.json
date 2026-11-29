@@ -1,0 +1,27 @@
+{
+  "_comment": "复制为 ncm_config.json 后填写。cookie 至少要有 MUSIC_U；song_ids 填本人已发布作品的歌曲 ID。",
+  "cookie": "MUSIC_U=REPLACE_ME; __csrf=REPLACE_ME",
+  "song_ids": [
+    3466879269,
+    3466826030,
+    3466905715
+  ],
+  "song_titles": [
+    "宿命結",
+    "示例歌曲二",
+    "示例歌曲三"
+  ],
+  "album_titles": [
+    "示例专辑"
+  ],
+  "artist_names": [
+    "示例艺人"
+  ],
+  "auto_song_ids": true,
+  "plays_per_run": 25,
+  "interval": 2.0,
+  "cookies_file": "",
+  "accounts_per_song": 1,
+  "gap_min": 8,
+  "gap_max": 16
+}
