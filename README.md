@@ -77,6 +77,7 @@
 │  ├─ ncm_pool_status.py       互助池状态
 │  ├─ ncm_pool_run.py          手动跑一轮互助
 │  ├─ ncm_add_player.py        用 cookie 加播放账号
+│  ├─ patch_netease_tasks.py  给上游 netease-musician-task 一键打播放补丁
 │  └─ song/                    原创歌曲生成与渲染（自用作曲任务用）
 └─ config/
    └─ ncm_config.example.json  配置模板
@@ -119,6 +120,18 @@ python scripts/ncm_pool_status.py                  # 看池子状态
 python scripts/ncm_pool_run.py --id 2 --limit 3    # 某个号跑 3 首（验证用）
 python scripts/ncm_vip_watch.py                    # 看 recentPlayCount30 有没有涨
 ```
+
+### 4.5 给上游 netease-musician-task 打补丁
+
+上游原版在网页版上**一首歌都播不动**：`window.player` 是桩对象（没有 `getPosition`）、播放按钮在 `#g_iframe` 里、底部播放条常被判定在视口外。
+
+```bash
+python scripts/patch_netease_tasks.py --repo /path/to/netease-musician-task
+```
+
+自动备份 → 替换 `_read_playback_state` / `_click_play_controls` → `py_compile` 自检（失败回滚）→ 顺手修正 `ddddocr` 版本。
+
+`--check` 只看状态，`--force` 强制重打，`--no-deps` 不动依赖；**幂等**，重复跑会跳过。详见 `docs/DEPLOY.md` A.4。
 
 ---
 
@@ -248,6 +261,7 @@ NeteaseMusic/9.3.40.1753206443(164);Dalvik/2.1.0 (Linux; U; Android 9; MIX 2 MIU
 | `ncm_pool_status.py` | 互助池状态与配额预测 |
 | `ncm_pool_run.py` | 手动跑一轮互助 |
 | `ncm_add_player.py` | 用 `MUSIC_U` 加播放账号 |
+| `patch_netease_tasks.py` | 给上游 netease-musician-task 一键打播放补丁（幂等/备份/自检） |
 
 ---
 

@@ -41,53 +41,32 @@ WebUI → 「新增账号」：
 - **音乐人账号**：填手机号 → 保存并登录 → 扫码 → 「编辑」里填 `local_listen_item_id`（自己的歌曲 ID，逗号分隔）
 - **普通播放账号**：角色选 player（自动 `daily_tasks_enabled=0, local_listen_enabled=1`）→ 扫码
 
-### A.4 两个必须打的补丁
+### A.4 打播放补丁（必做）
 
-原版在这台机器上一首歌都播不动，问题出在 `app/browser/tasks.py`。
+上游原版在这台机器上**一首歌都播不动**，问题在 `app/browser/tasks.py` 的两个函数：
 
-**补丁 1：`_read_playback_state(page)`**
+| 函数 | 原版问题 |
+|---|---|
+| `_read_playback_state` | 先读 `window.player.getPosition()`，但网页版 `window.player` 是**桩对象**（只有 6 个方法，没有 `getPosition`）；页面里也没有 `<audio>` → 永远 `dur=0`，判定「未找到可用的播放按钮」 |
+| `_click_play_controls` | 只在主 frame 找 `.u-btni-play`，且用 `locator.click()` 会抛 `Element is outside of the viewport`；实际播放按钮在 `#g_iframe` 里 |
 
-原版先试 `window.player.getPosition()`，但网易云网页版的 `window.player` 是**桩对象**，只有 6 个方法，没有 `getPosition`。页面里也没有 `<audio>`。
+仓库里带了一键补丁脚本，**不用手工改代码**：
 
-改成**优先读底部播放条文本**：
-
-```python
-# 遍历所有 frame，解析 .m-playbar .time 的 "mm:ss / mm:ss"
-SEL = ".m-playbar .time, .g-btmbar .time, .m-pbar .time"
-JS = """
-(sel) => {
-  const el = document.querySelector(sel);
-  if (!el) return null;
-  const m = (el.textContent || '').match(/(\\d{1,3}:\\d{2})\\s*\\/\\s*(\\d{1,3}:\\d{2})/);
-  if (!m) return null;
-  const toMs = s => { const [a,b] = s.split(':'); return (+a*60 + +b) * 1000; };
-  return { cur: toMs(m[1]), dur: toMs(m[2]), state: '' };
-}
-"""
+```bash
+python scripts/patch_netease_tasks.py --repo /path/to/netease-musician-task
 ```
 
-**补丁 2：`_click_play_controls(page, *, force=False)`**
+脚本做的事：
 
-原版只在主 frame 找 `.u-btni-play`，而且用 `locator.click()` 会报 `Element is outside of the viewport`。
+1. 备份成 `tasks.py.bak.<时间戳>`（保留原文件换行风格）
+2. 整体替换 `_read_playback_state` → **优先读底部播放条 `.m-playbar .time` 的 `mm:ss / mm:ss` 文本**，再退回 player API / audio
+3. 整体替换 `_click_play_controls` → **逐 frame `evaluate` + 原生 `el.click()`**，绕开可见性与视口限制
+4. `py_compile` 自检，失败自动回滚
+5. 顺手把 `requirements.txt` 的 `ddddocr==1.5.6` 改成 `1.6.1`（1.5.6 要求 Python < 3.13）
 
-改成**逐 frame 用 evaluate 直接调 `el.click()`**：
+参数：`--check` 只看状态；`--force` 已打过也重打；`--no-deps` 不动 requirements。**幂等**，重复执行会跳过。
 
-```python
-FIRST = ['a[data-res-action="play"]', '.u-btni-play', '.u-btni-addply']
-RESUME = ['.m-playbar .ply', '.g-btmbar .ply', '#playall', '.u-btn2-2']
-# force=False 时先 RESUME 再 FIRST
-CLICK_JS = """
-(sel) => {
-  const el = document.querySelector(sel);
-  if (!el) return false;
-  if (el.className && String(el.className).includes('u-btni-play-dis')) return false;
-  el.click();
-  return true;
-}
-"""
-```
-
-这两处改完，`do_listen_music_batch` 就能正常计次：
+打完后 `do_listen_music_batch` 就能正常计次：
 
 ```json
 {"ok": true, "auth_valid": true,
