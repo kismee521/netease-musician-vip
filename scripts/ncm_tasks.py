@@ -300,10 +300,11 @@ def main():
     raw, cookies, _ = nb.load_config()
     ea.set_cookie(cookies[0])
 
-    ls = ea.eapi("/api/w/nuser/account/get")
-    prof = (ls.get("data") or {}).get("profile") or (ls.get("profile") or {})
-    nick = prof.get("nickname") or ls.get("data", {}).get("profile", {}).get("nickname")
-    uid = prof.get("userId") or ls.get("account", {}).get("id")
+    ls = ea.eapi("/api/w/nuser/account/get") or {}
+    data = ls.get("data") or {}
+    prof = data.get("profile") or ls.get("profile") or {}
+    nick = prof.get("nickname") or (data.get("profile") or {}).get("nickname")
+    uid = prof.get("userId") or (ls.get("account") or {}).get("id") or data.get("userId")
     if not nick:
         log("登录状态异常: %s" % json.dumps(ls, ensure_ascii=False)[:300])
         return

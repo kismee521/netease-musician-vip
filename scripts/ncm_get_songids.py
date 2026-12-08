@@ -29,8 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CFG = os.path.join(HERE, "ncm_config.json")
 UA = {"User-Agent": "Mozilla/5.0", "Referer": "https://music.163.com/"}
 
-def http_json(url, timeout=12):
-    req = urllib.request.Request(url, headers=UA)
+def http_json(url, timeout=12, hdr=None):
+    req = urllib.request.Request(url, headers=(hdr or UA))
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return json.load(r)
 
@@ -60,6 +60,25 @@ def strategy_search(titles, artists):
             if any(an and any(an in n or n in an for n in names) for an in artists):
                 sid = int(s["id"])
                 found[sid] = {"id": sid, "name": s.get("name"), "artists": names, "src": "search"}
+    return found
+
+# ---------------- 策略 C：艺人作品全量接口（最完整） ----------------
+def strategy_artist(artist_ids):
+    cfg = load_cfg()
+    cookie = cfg.get("cookie", "") or ""
+    hdr = dict(UA)
+    if cookie:
+        hdr["Cookie"] = cookie
+    found = {}
+    for aid in artist_ids:
+        try:
+            d = http_json("https://music.163.com/api/v1/artist/songs?id=%s&limit=500&offset=0&order=time" % aid, hdr=hdr)
+        except Exception as e:
+            print("  [C] 艺人接口失败:", aid, e)
+            continue
+        for s in (d.get("songs") or []):
+            sid = int(s["id"])
+            found[sid] = {"id": sid, "name": s.get("name"), "src": "artist"}
     return found
 
 # ---------------- 策略 B：CDP 抓作品管理 ----------------
@@ -188,14 +207,19 @@ def run(verbose=True, no_cdp=False, write=True):
     titles = cfg.get("song_titles") or ["夏夜的风"]
     album_titles = cfg.get("album_titles") or titles
     artists = cfg.get("artist_names") or ["城南拾光", "Alger697"]
+    artist_ids = cfg.get("artist_ids") or [131467885]
 
-    found = strategy_search(titles, artists)
+    found = strategy_artist(artist_ids)
     if verbose:
-        print(f"[A] 搜索接口命中 {len(found)} 首（艺人匹配 {artists}）")
-    if not found and not no_cdp:
-        found = strategy_cdp(titles, album_titles)
+        print(f"[C] 艺人作品全量接口命中 {len(found)} 首（artist_ids={artist_ids}）")
+    if not found:
+        found = strategy_search(titles, artists)
         if verbose:
-            print(f"[B] 作品管理抓取命中 {len(found)} 首")
+            print(f"[A] 搜索接口命中 {len(found)} 首（艺人匹配 {artists}）")
+        if not found and not no_cdp:
+            found = strategy_cdp(titles, album_titles)
+            if verbose:
+                print(f"[B] 作品管理抓取命中 {len(found)} 首")
 
     ids = sorted(found.keys())
     if verbose:
