@@ -22,7 +22,7 @@ def post(cfg, path, obj=None):
         return {"code": -1, "message": repr(e)[:160]}
 
 cfg = {"cookie": build_header(CK)}
-prof = post(cfg, "/weapi/v1/user/detail/13952323550") if False else None
+prof = post(cfg, "/weapi/v1/user/detail/<uid>") if False else None
 vip = (post(cfg, "/weapi/nmusician/workbench/special/right/vip/info") or {}).get("data") or {}
 ov  = (post(cfg, "/weapi/creator/musician/statistic/data/overview/get") or {}).get("data") or {}
 days = int(sys.argv[1]) if len(sys.argv) > 1 else 14
