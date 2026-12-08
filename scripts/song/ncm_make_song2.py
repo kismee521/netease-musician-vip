@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """
-《夏夜的风》v2 —— 更"高级"的一版：D 小调 neo-soul / chillhop 器乐
+《示例歌》v2 —— 更"高级"的一版：D 小调 neo-soul / chillhop 器乐
 多声部编曲（Rhodes 电钢 + 弦乐铺底 + 贝斯 + 主旋律 + 琶音铃 + 鼓组），
 带摇摆律动、混响、延迟/立体声、软饱和与母线压缩，结构 intro-verse-chorus-bridge-outro。
 纯 numpy 合成，无任何采样，版权干净。
