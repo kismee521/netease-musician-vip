@@ -2,8 +2,8 @@
 """把一个「普通播放账号」加进互助池（用 MUSIC_U Cookie 导入，不用扫码）。
 
 用法：
-    python ncm_add_player.py --phone 13800000000 --cookie "MUSIC_U=xxx; __csrf=yyy"
-    python ncm_add_player.py --phone 13800000000 --cookie-file cookie.txt [--nickname 小号A]
+    python ncm_add_player.py --phone YOUR_PHONE --cookie "MUSIC_U=xxx; __csrf=yyy"
+    python ncm_add_player.py --phone YOUR_PHONE --cookie-file cookie.txt [--nickname YOUR_NICK]
 
 说明：
   - 只写 MUSIC_U 也能用（web 端登录态就靠它）；带上 __csrf 更稳。
