@@ -110,14 +110,14 @@ def make_cover(size, vertical=False):
         ftag=ImageFont.truetype(fS,int(tsize*0.20))
     except Exception:
         ftitle=fsub=ftag=ImageFont.load_default()
-    title='宿命結'
+    title='示例歌'
     bb=d.textbbox((0,0),title,font=ftitle); tw=bb[2]-bb[0]
     tx=(W-tw)//2 - bb[0]
     # glow behind title
     tl2=Image.new('RGBA',(W,H),(0,0,0,0)); ImageDraw.Draw(tl2).text((tx,ty),title,font=ftitle,fill=(255,180,200,120))
     tl2=tl2.filter(ImageFilter.GaussianBlur(14)); img=Image.alpha_composite(img,tl2); d=ImageDraw.Draw(img,'RGBA')
     d.text((tx,ty),title,font=ftitle,fill=(248,240,232,255))
-    sub='城南拾光'
+    sub='示例艺人'
     try:
         sb=d.textbbox((0,0),sub,font=fsub); sw=sb[2]-sb[0]
         d.text(((W-sw)//2,ty+int(tsize*1.18)),sub,font=fsub,fill=(220,205,225,235))

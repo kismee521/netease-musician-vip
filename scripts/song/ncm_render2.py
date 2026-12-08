@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""《夏夜的风》v2 渲染：mp3 + 封面(方/竖) + 30s 竖版视频"""
+"""《示例歌》v2 渲染：mp3 + 封面(方/竖) + 30s 竖版视频"""
 import os, math, subprocess, struct
 import numpy as np
 
@@ -108,8 +108,8 @@ def make_cover(W, H, path, title_size, sub_size):
     img = night_bg(W, H)
     d = ImageDraw.Draw(img)
     ft = get_font(title_size); fs = get_font(sub_size)
-    title = "夏夜的风"
-    sub = "城南拾光  ·  纯音乐"
+    title = "示例歌"
+    sub = "示例艺人  ·  纯音乐"
     # 标题
     tw = d.textlength(title, font=ft)
     ty = int(H*0.60)
