@@ -8,15 +8,15 @@ ncm_get_songids.py — 自动获取「本人已发布作品」的歌曲ID，写�
 
 两条策略，自动叠加：
   A) 公开搜索接口 /api/search/get
-     按歌名搜，按艺人名(默认「城南拾光」)过滤 —— 作品公开可搜后最稳，无需登录/无需浏览器。
+     按歌名搜，按艺人名(默认「示例艺人」)过滤 —— 作品公开可搜后最稳，无需登录/无需浏览器。
   B) CDP 抓创作者中心「作品管理」页面
      浏览器(调试端口9223)已登录时，从页面实际加载的专辑/歌曲 JSON 里提 id；
      若只拿到专辑id，再调 /api/album/{id} 展开成歌曲id。
 
 配置项(ncm_config.json)：
-  song_titles   : 目标歌名列表，默认 ["夏夜的风"]
+  song_titles   : 目标歌名列表，默认 ["示例歌曲"]
   album_titles  : 目标专辑名列表，默认同 song_titles
-  artist_names  : 艺人名(用于过滤搜索结果)，默认 ["城南拾光","Alger697"]
+  artist_names  : 艺人名(用于过滤搜索结果)，默认 ["示例艺人"]
 
 用法：
   python ncm_get_songids.py            # 自动获取并写回 config
@@ -204,10 +204,10 @@ def strategy_cdp(titles, album_titles):
 
 def run(verbose=True, no_cdp=False, write=True):
     cfg = load_cfg()
-    titles = cfg.get("song_titles") or ["夏夜的风"]
+    titles = cfg.get("song_titles") or ["示例歌曲"]
     album_titles = cfg.get("album_titles") or titles
-    artists = cfg.get("artist_names") or ["城南拾光", "Alger697"]
-    artist_ids = cfg.get("artist_ids") or [131467885]
+    artists = cfg.get("artist_names") or ["示例艺人"]
+    artist_ids = cfg.get("artist_ids") or [0]
 
     found = strategy_artist(artist_ids)
     if verbose:

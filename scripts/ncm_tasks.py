@@ -37,14 +37,14 @@ LOG_FILE = os.path.join(HERE, "ncm_tasks.log")
 # 发动态/评论/私信用的文案池（至少两条，随机选）
 CONTENT = [
     "夜里写歌的时候，窗外正好起风了。",
-    "《宿命結》副歌那句，录了十七遍才满意。",
+    "这首歌副歌那句，录了十七遍才满意。",
     "谢谢每一个把歌听完的人，真的。",
     "把没说完的话都放进旋律里了。",
     "今天也在改和声，慢一点没关系。",
 ]
 
 # 回复评论用：挑自己歌下的评论去回复
-REPLY_SONG_ID = 3466879269      # 宿命結
+REPLY_SONG_ID = 0      # 设为你要互动的歌曲 ID
 MLOG_PIC = os.path.join(HERE, "ncm_song", "cover_sumingjie.png")
 MLOG_SONG_IDS = [3466879269, 3466826030, 3466905715]
 
@@ -192,7 +192,7 @@ def task_comment(song_id):
             target = c
             break
     if not target:
-        log("《宿命結》下暂无可回复的他人评论，跳过评论任务")
+        log("目标歌曲下暂无可回复的他人评论，跳过评论任务")
         return
     cid = target.get("commentId")
     msg = random.choice(CONTENT)
@@ -247,7 +247,7 @@ def task_msg(user_ids):
 # ---- 自动任务：云圈 ----
 
 def task_circle():
-    hp = ea.eapi("/api/personal/home/page/artist", {"artistId": 131467885})
+    hp = ea.eapi("/api/personal/home/page/artist", {"artistId": int(os.environ.get("ARTIST_ID", "0"))})
     cid = None
     for b in ((hp.get("data") or {}).get("blocks") or []):
         if b.get("code") == "PERSONAL_MY_CIRCLE":

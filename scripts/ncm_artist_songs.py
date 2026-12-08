@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """从 /api/artist/{id} 抓全部作品，写 ncm_artist_songs.json。"""
-import json, sys, urllib.request
+import json, os, sys, urllib.request
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/126.0"
-ARTIST = 131467885
+ARTIST = int(os.environ.get("ARTIST_ID", "0"))  # 填你自己的音乐人 artistId，或用环境变量 ARTIST_ID
 
 
 def g(u):
