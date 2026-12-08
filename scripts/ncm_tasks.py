@@ -188,7 +188,7 @@ def task_comment(song_id):
     target = None
     for c in comments:
         u = (c.get("user") or {})
-        if u.get("userId") and u.get("userId") != 13952323550:
+        if u.get("userId") and u.get("userId") != 0:
             target = c
             break
     if not target:
