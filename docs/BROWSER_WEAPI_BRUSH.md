@@ -24,5 +24,5 @@ async function rep(id,dur,csrf){const w=await weapi({logs:[{action:'play',json:{
 ```
 
 ## 2026-12-07 实测
-- 小号 fan1 云村村民(uid 18184913839) 已在 Chrome 页面登录；22 首全部 code=200；play/record 中多首 playCount 递增（今晚的雪 0→1 等）。
+- 小号 fan1（示例小号） 已在 Chrome 页面登录；22 首全部 code=200；play/record 中多首 playCount 递增（今晚的雪 0→1 等）。
 - 艺人「城南拾光」artistId=131467885，当前 22 首（含新增 星星/雨幕孤行/以我为号/我自己/落魄 等）。
